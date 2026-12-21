@@ -42,3 +42,23 @@ CREATE TABLE COP_EVENT (
     CONSTRAINT fk_event_country FOREIGN KEY (country_code) REFERENCES COUNTRY (country_code),
     CONSTRAINT chk_event_dates  CHECK (end_date >= start_date)
 );
+
+
+/*
+Represents a climate issue, tracking:
+    - Name and category.
+    - Priority level (urgency) on a scale of 1 to 5.
+    - COP event the issue was introduced at.
+*/
+CREATE TABLE CLIMATE_ISSUE (
+    issue_id            INT          NOT NULL,
+    issue_name          VARCHAR(255) NOT NULL,
+    category            VARCHAR(255) NOT NULL,
+    priority_level      INT          NOT NULL,
+    introduced_event_id INT,
+    CONSTRAINT pk_climate_issue   PRIMARY KEY (issue_id),
+    CONSTRAINT uq_issue_name      UNIQUE (issue_name),
+    CONSTRAINT fk_issue_event     FOREIGN KEY (introduced_event_id) REFERENCES COP_EVENT (event_id),
+    CONSTRAINT chk_priority_level CHECK (priority_level BETWEEN 1 AND 5)
+);
+
