@@ -20,3 +20,25 @@ CREATE TABLE COUNTRY (
     CONSTRAINT chk_disadv_index CHECK (disadvantaged_index BETWEEN 0.00 AND 100.00),
     CONSTRAINT chk_unfccc_party CHECK (is_unfccc_party IN ('Y', 'N'))
 );
+
+
+/*
+Represents a COP event, tracking:
+    - COP number.
+    - Host city and country.
+    - Focus theme.
+    - Event dates.
+*/
+CREATE TABLE COP_EVENT (
+    event_id     INT          NOT NULL,
+    cop_number   INT          NOT NULL,
+    host_city    VARCHAR(255) NOT NULL,
+    country_code VARCHAR(2)   NOT NULL,
+    focus_theme  VARCHAR(255) NOT NULL,
+    start_date   DATE         NOT NULL,
+    end_date     DATE         NOT NULL,
+    CONSTRAINT pk_cop_event     PRIMARY KEY (event_id),
+    CONSTRAINT uq_cop_number    UNIQUE (cop_number),
+    CONSTRAINT fk_event_country FOREIGN KEY (country_code) REFERENCES COUNTRY (country_code),
+    CONSTRAINT chk_event_dates  CHECK (end_date >= start_date)
+);
