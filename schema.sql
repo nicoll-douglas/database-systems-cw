@@ -62,3 +62,51 @@ CREATE TABLE CLIMATE_ISSUE (
     CONSTRAINT chk_priority_level CHECK (priority_level BETWEEN 1 AND 5)
 );
 
+/*
+Represents a record of an environmental metric measured at a certain date for a contry. It tracks:
+    - The country the record is for.
+    - The name and value of the metric.
+    - The measurement unit of the metric.
+    - The climate issue the metric pertains to.
+    - The date of the record.
+*/
+CREATE TABLE ENVIRONMENTAL_RECORD (
+    record_id    INT           NOT NULL,
+    country_code VARCHAR(2)    NOT NULL,
+    issue_id     INT           NOT NULL,
+    record_date  DATE          NOT NULL,
+    metric_name  VARCHAR(255)  NOT NULL,
+    metric_value DECIMAL(10,2) NOT NULL,
+    unit         VARCHAR(255)  NOT NULL,
+    CONSTRAINT pk_env_record    PRIMARY KEY (record_id),
+    CONSTRAINT fk_env_country   FOREIGN KEY (country_code) REFERENCES COUNTRY (country_code),
+    CONSTRAINT fk_env_issue     FOREIGN KEY (issue_id) REFERENCES CLIMATE_ISSUE (issue_id),
+    CONSTRAINT chk_metric_value CHECK (metric_value >= 0.00)
+);
+
+/*
+A generalised relation, representing climate action against a particular climate issue, tracking:
+    - The country taking the action.
+    - Climate issue the action pertains to.
+    - Action name.
+    - Action type (the defining attribute for specialisation).
+    - Budget in USD for the climate action.
+    - Start date of the climate action.
+    - Resilience gain (%), representing how much the climate action improves local resilience.
+*/
+CREATE TABLE CLIMATE_ACTION (
+    action_id       INT           NOT NULL,
+    country_code    VARCHAR(3)    NOT NULL,
+    issue_id        INT           NOT NULL,
+    action_title    VARCHAR(120)  NOT NULL,
+    action_type     VARCHAR(20)   NOT NULL,
+    budget_usd_m    DECIMAL(10,2) NOT NULL,
+    start_date      DATE          NOT NULL,
+    resilience_gain DECIMAL(5,2)  NOT NULL,
+    CONSTRAINT pk_climate_action   PRIMARY KEY (action_id),
+    CONSTRAINT fk_action_country   FOREIGN KEY (country_code) REFERENCES COUNTRY (country_code),
+    CONSTRAINT fk_action_issue     FOREIGN KEY (issue_id) REFERENCES CLIMATE_ISSUE (issue_id),
+    CONSTRAINT chk_action_type     CHECK (action_type IN ('VEHICLE', 'TREE')),
+    CONSTRAINT chk_action_budget   CHECK (budget_usd_m >= 0.00),
+    CONSTRAINT chk_resilience_gain CHECK (resilience_gain BETWEEN 0.00 AND 100.00)
+);
