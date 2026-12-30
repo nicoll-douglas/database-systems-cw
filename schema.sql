@@ -64,27 +64,6 @@ CREATE TABLE CLIMATE_ISSUE (
 );
 
 /*
-Represents a record of an environmental metric measured at a certain date for a country. It tracks:
-    - The country the record is for.
-    - The name and value of the metric.
-    - The measurement unit of the metric.
-    - The climate issue the metric pertains to.
-    - The date of the record.
-*/
-CREATE TABLE ENVIRONMENTAL_RECORD (
-    record_id    INT           NOT NULL,
-    country_code VARCHAR(2)    NOT NULL,
-    issue_id     INT           NOT NULL,
-    record_date  DATE          NOT NULL,
-    metric_name  VARCHAR(255)  NOT NULL,
-    metric_value DECIMAL(10,2) NOT NULL,
-    unit         VARCHAR(255)  NOT NULL,
-    CONSTRAINT pk_env_record    PRIMARY KEY (record_id),
-    CONSTRAINT fk_env_country   FOREIGN KEY (country_code) REFERENCES COUNTRY (country_code),
-    CONSTRAINT fk_env_issue     FOREIGN KEY (issue_id) REFERENCES CLIMATE_ISSUE (issue_id)
-);
-
-/*
 A generalised relation, representing climate action against a particular climate issue, tracking:
     - The country taking the action.
     - Climate issue the action pertains to.
@@ -109,6 +88,38 @@ CREATE TABLE CLIMATE_ACTION (
     CONSTRAINT chk_action_type     CHECK (action_type IN ('VEHICLE', 'TREE')),
     CONSTRAINT chk_action_budget   CHECK (budget_usd_m >= 0.00),
     CONSTRAINT chk_resilience_gain CHECK (resilience_gain BETWEEN 0.00 AND 100.00)
+);
+
+/*
+Represents an environmental metric, tracking:
+    - Name and measurement unit.
+    - The climate issue the metric pertains to.
+*/
+CREATE TABLE METRIC (
+    metric_id   INT          NOT NULL,
+    metric_name VARCHAR(255) NOT NULL,
+    unit        VARCHAR(255) NOT NULL,
+    issue_id    INT          NOT NULL,
+    CONSTRAINT pk_metric       PRIMARY KEY (metric_id),
+    CONSTRAINT uq_metric_name  UNIQUE (metric_name),
+    CONSTRAINT fk_metric_issue FOREIGN KEY (issue_id) REFERENCES CLIMATE_ISSUE (issue_id)
+);
+
+/*
+Represents a record of an environmental metric measured at a certain date for a country. It tracks:
+    - The country the record is for.
+    - The metric measured and its value.
+    - The date of the record.
+*/
+CREATE TABLE ENVIRONMENTAL_RECORD (
+    record_id    INT           NOT NULL,
+    country_code VARCHAR(2)    NOT NULL,
+    metric_id    INT           NOT NULL,
+    record_date  DATE          NOT NULL,
+    metric_value DECIMAL(10,2) NOT NULL,
+    CONSTRAINT pk_env_record    PRIMARY KEY (record_id),
+    CONSTRAINT fk_env_country   FOREIGN KEY (country_code) REFERENCES COUNTRY (country_code),
+    CONSTRAINT fk_env_metric    FOREIGN KEY (metric_id) REFERENCES METRIC (metric_id)
 );
 
 /*
