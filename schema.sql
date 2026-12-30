@@ -1,5 +1,6 @@
 ------------------------------------------------------
 -- Part 1: Schema
+-- Target DBMS: MySQL
 ------------------------------------------------------
 
 /*
@@ -63,7 +64,7 @@ CREATE TABLE CLIMATE_ISSUE (
 );
 
 /*
-Represents a record of an environmental metric measured at a certain date for a contry. It tracks:
+Represents a record of an environmental metric measured at a certain date for a country. It tracks:
     - The country the record is for.
     - The name and value of the metric.
     - The measurement unit of the metric.
@@ -80,8 +81,7 @@ CREATE TABLE ENVIRONMENTAL_RECORD (
     unit         VARCHAR(255)  NOT NULL,
     CONSTRAINT pk_env_record    PRIMARY KEY (record_id),
     CONSTRAINT fk_env_country   FOREIGN KEY (country_code) REFERENCES COUNTRY (country_code),
-    CONSTRAINT fk_env_issue     FOREIGN KEY (issue_id) REFERENCES CLIMATE_ISSUE (issue_id),
-    CONSTRAINT chk_metric_value CHECK (metric_value >= 0.00)
+    CONSTRAINT fk_env_issue     FOREIGN KEY (issue_id) REFERENCES CLIMATE_ISSUE (issue_id)
 );
 
 /*
@@ -90,13 +90,13 @@ A generalised relation, representing climate action against a particular climate
     - Climate issue the action pertains to.
     - Action name.
     - Action type (the defining attribute for specialisation).
-    - Budget in USD for the climate action.
+    - Budget in millions of USD for the climate action.
     - Start date of the climate action.
     - Resilience gain (%), representing how much the climate action improves local resilience.
 */
 CREATE TABLE CLIMATE_ACTION (
     action_id       INT           NOT NULL,
-    country_code    VARCHAR(3)    NOT NULL,
+    country_code    VARCHAR(2)    NOT NULL,
     issue_id        INT           NOT NULL,
     action_title    VARCHAR(120)  NOT NULL,
     action_type     VARCHAR(20)   NOT NULL,
