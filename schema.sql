@@ -118,9 +118,8 @@ CREATE TABLE ENVIRONMENTAL_RECORD (
     issue_id     INT           NOT NULL,
     CONSTRAINT pk_env_record    PRIMARY KEY (record_id),
     CONSTRAINT fk_env_country   FOREIGN KEY (country_code) REFERENCES COUNTRY (country_code),
-    CONSTRAINT fk_env_metric    FOREIGN KEY (metric_id) REFERENCES METRIC (metric_id)
+    CONSTRAINT fk_env_metric    FOREIGN KEY (metric_id) REFERENCES METRIC (metric_id),
     CONSTRAINT fk_record_issue  FOREIGN KEY (issue_id) REFERENCES CLIMATE_ISSUE (issue_id)
-
 );
 
 /*
