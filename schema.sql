@@ -1,7 +1,7 @@
-------------------------------------------------------
+-- ----------------------------------------------------
 -- Part 1: Schema
 -- Target DBMS: MySQL
-------------------------------------------------------
+-- ----------------------------------------------------
 
 /*
 Represents a COP country, tracking:
@@ -156,9 +156,9 @@ CREATE TABLE TREE_ACTION (
 );
 
 
-------------------------------------------------------
+-- ----------------------------------------------------
 -- Part 2: Sample Data
-------------------------------------------------------
+-- ----------------------------------------------------
 
 -- INSERT INTO COUNTRY VALUES (country_code, country_name, region, vulnerability_index, disadvantaged_index, is_unfccc_party)
 INSERT INTO COUNTRY VALUES ('TR', 'Turkiye', 'Europe & Central Asia', 44.50, 36.20, 'Y');
@@ -273,9 +273,9 @@ INSERT INTO VEHICLE_ACTION VALUES (18, 175, 490);
 INSERT INTO VEHICLE_ACTION VALUES (19, 260, 610);
 INSERT INTO VEHICLE_ACTION VALUES (20, 140, 330);
 
-------------------------------------------------------
+-- ----------------------------------------------------
 -- Part 3: Basic Queries
-------------------------------------------------------
+-- ----------------------------------------------------
 
 -- Q1. Which COPs have been held since 2021, where, and how long did each last?
 -- Uses: join, date filter, YEAR, DATEDIFF, CONCAT.
@@ -317,9 +317,9 @@ WHERE i.priority_level = 5
 ORDER BY r.record_date;
 
 
-------------------------------------------------------
+-- ----------------------------------------------------
 -- Part 4: Medium Queries
-------------------------------------------------------
+-- ----------------------------------------------------
 
 -- Q4. Which types of action are used in each region, what do they cost, and what do
 --     they deliver? Only region and type pairs with at least two actions are shown.
