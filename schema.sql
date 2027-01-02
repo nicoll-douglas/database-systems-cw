@@ -99,7 +99,7 @@ CREATE TABLE METRIC (
     metric_name VARCHAR(255) NOT NULL,
     unit        VARCHAR(255) NOT NULL,
     CONSTRAINT pk_metric       PRIMARY KEY (metric_id),
-    CONSTRAINT uq_metric_name  UNIQUE (metric_name),
+    CONSTRAINT uq_metric_name  UNIQUE (metric_name)
 );
 
 /*
