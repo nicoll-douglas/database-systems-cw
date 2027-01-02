@@ -315,3 +315,51 @@ JOIN CLIMATE_ISSUE i ON i.issue_id = r.issue_id
 WHERE i.priority_level = 5
   AND r.record_date BETWEEN '2025-01-01' AND '2025-12-31'
 ORDER BY r.record_date;
+
+
+------------------------------------------------------
+-- Part 4: Medium Queries
+------------------------------------------------------
+
+-- Q4. Which types of action are used in each region, what do they cost, and what do
+--     they deliver? Only region and type pairs with at least two actions are shown.
+-- Uses: GROUP BY, HAVING, outer joins to both subclasses of CLIMATE_ACTION.
+SELECT c.region,
+       a.action_type,
+       COUNT(*) AS actions,
+       SUM(a.budget_usd_m) AS total_budget_usd_m,
+       ROUND(AVG(a.resilience_gain), 2) AS avg_resilience_gain,
+       SUM(COALESCE(t.trees_planted, 0)) AS trees_planted,
+       SUM(COALESCE(v.ev_units_deployed, 0)) AS evs_deployed
+FROM COUNTRY c
+JOIN CLIMATE_ACTION a ON a.country_code = c.country_code
+LEFT JOIN TREE_ACTION t ON t.action_id = a.action_id
+LEFT JOIN VEHICLE_ACTION v ON v.action_id = a.action_id
+GROUP BY c.region, a.action_type
+HAVING COUNT(*) >= 2
+ORDER BY avg_resilience_gain DESC;
+
+-- Q5. Which countries are both planting trees and deploying electric vehicles?
+-- Uses: self-join on CLIMATE_ACTION.
+SELECT c.country_name,
+       t.action_title AS tree_action,
+       v.action_title AS vehicle_action,
+       t.budget_usd_m + v.budget_usd_m AS combined_budget_usd_m
+FROM CLIMATE_ACTION t
+JOIN CLIMATE_ACTION v ON v.country_code = t.country_code
+JOIN COUNTRY c ON c.country_code = t.country_code
+WHERE t.action_type = 'TREE'
+  AND v.action_type = 'VEHICLE'
+ORDER BY combined_budget_usd_m DESC;
+
+-- Q6. How much action and funding does each climate issue receive,
+--     including issues that no action addresses?
+-- Uses: left outer join, GROUP BY, COUNT, SUM, COALESCE.
+SELECT i.issue_name,
+       i.priority_level,
+       COUNT(a.action_id) AS actions,
+       COALESCE(SUM(a.budget_usd_m), 0) AS total_budget_usd_m
+FROM CLIMATE_ISSUE i
+LEFT JOIN CLIMATE_ACTION a ON a.issue_id = i.issue_id
+GROUP BY i.issue_id, i.issue_name, i.priority_level
+ORDER BY i.priority_level DESC, total_budget_usd_m;
