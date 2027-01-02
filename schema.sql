@@ -272,3 +272,46 @@ INSERT INTO VEHICLE_ACTION VALUES (17, 65, 240);
 INSERT INTO VEHICLE_ACTION VALUES (18, 175, 490);
 INSERT INTO VEHICLE_ACTION VALUES (19, 260, 610);
 INSERT INTO VEHICLE_ACTION VALUES (20, 140, 330);
+
+------------------------------------------------------
+-- Part 3: Basic Queries
+------------------------------------------------------
+
+-- Q1. Which COPs have been held since 2021, where, and how long did each last?
+-- Uses: join, date filter, YEAR, DATEDIFF, CONCAT.
+SELECT e.cop_number,
+       CONCAT(e.host_city, ', ', c.country_name) AS location,
+       YEAR(e.start_date) AS cop_year,
+       DATEDIFF(e.end_date, e.start_date) + 1 AS duration_days
+FROM COP_EVENT e
+JOIN COUNTRY c ON c.country_code = e.country_code
+WHERE e.start_date >= '2021-01-01'
+ORDER BY e.start_date;
+
+-- Q2. What action are highly vulnerable countries (index of 60 or more) taking,
+--     and for how many months has each action been running?
+-- Uses: join, TIMESTAMPDIFF, CURDATE.
+SELECT c.country_name,
+       c.vulnerability_index,
+       a.action_title,
+       a.start_date,
+       TIMESTAMPDIFF(MONTH, a.start_date, CURDATE()) AS months_running
+FROM COUNTRY c
+JOIN CLIMATE_ACTION a ON a.country_code = c.country_code
+WHERE c.vulnerability_index >= 60
+ORDER BY c.vulnerability_index DESC, a.start_date;
+
+-- Q3. What was measured during 2025 for the most urgent (priority 5) issues?
+-- Uses: four-table join, date range, CONCAT, DATE_FORMAT.
+SELECT c.country_name,
+       i.issue_name,
+       m.metric_name,
+       CONCAT(r.metric_value, ' ', m.unit) AS reading,
+       DATE_FORMAT(r.record_date, '%d %b %Y') AS recorded_on
+FROM ENVIRONMENTAL_RECORD r
+JOIN COUNTRY c ON c.country_code = r.country_code
+JOIN METRIC m ON m.metric_id = r.metric_id
+JOIN CLIMATE_ISSUE i ON i.issue_id = r.issue_id
+WHERE i.priority_level = 5
+  AND r.record_date BETWEEN '2025-01-01' AND '2025-12-31'
+ORDER BY r.record_date;
