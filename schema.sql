@@ -125,24 +125,33 @@ CREATE TABLE ENVIRONMENTAL_RECORD (
 
 /*
 Specialisation of CLIMATE_ACTION for actions of type 'VEHICLE'.
+
+Represents a climate action of deploying electric vehicles, tracking:
+    - The number of EVs deployed.
+    - The number of EV charging stations deployed.
 */
 CREATE TABLE VEHICLE_ACTION (
-    action_id     INT         NOT NULL,
-    vehicle_type  VARCHAR(50) NOT NULL,
-    vehicle_count INT         NOT NULL,
+    action_id         INT NOT NULL,
+    charging_stations INT NOT NULL,
+    ev_units_deployed INT NOT NULL,
     CONSTRAINT pk_vehicle_action PRIMARY KEY (action_id),
     CONSTRAINT fk_vehicle_action FOREIGN KEY (action_id) REFERENCES CLIMATE_ACTION (action_id),
-    CONSTRAINT chk_vehicle_count CHECK (vehicle_count > 0)
+    CONSTRAINT chk_ev_units      CHECK (ev_units_deployed >= 0),
+    CONSTRAINT chk_chargers      CHECK (charging_stations >= 0)
 );
 
 /*
 Specialisation of CLIMATE_ACTION for actions of type 'TREE'.
+
+Represents a climate action of planting trees, tracking:
+    - The number of trees planted in a given area of square km.
 */
 CREATE TABLE TREE_ACTION (
-    action_id     INT          NOT NULL,
-    tree_species  VARCHAR(100) NOT NULL,
-    trees_planted INT          NOT NULL,
-    CONSTRAINT pk_tree_action PRIMARY KEY (action_id),
-    CONSTRAINT fk_tree_action FOREIGN KEY (action_id) REFERENCES CLIMATE_ACTION (action_id),
-    CONSTRAINT chk_trees_planted CHECK (trees_planted > 0)
+    action_id     INT           NOT NULL,
+    area_sq_km    DECIMAL(10,2) NOT NULL,
+    trees_planted INT           NOT NULL,
+    CONSTRAINT pk_tree_action    PRIMARY KEY (action_id),
+    CONSTRAINT fk_tree_action    FOREIGN KEY (action_id) REFERENCES CLIMATE_ACTION (action_id),
+    CONSTRAINT chk_trees_planted CHECK (trees_planted >= 0),
+    CONSTRAINT chk_area          CHECK (area_sq_km >= 0.00)
 );
