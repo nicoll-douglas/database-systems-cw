@@ -93,16 +93,13 @@ CREATE TABLE CLIMATE_ACTION (
 /*
 Represents an environmental metric, tracking:
     - Name and measurement unit.
-    - The climate issue the metric pertains to.
 */
 CREATE TABLE METRIC (
     metric_id   INT          NOT NULL,
     metric_name VARCHAR(255) NOT NULL,
     unit        VARCHAR(255) NOT NULL,
-    issue_id    INT          NOT NULL,
     CONSTRAINT pk_metric       PRIMARY KEY (metric_id),
     CONSTRAINT uq_metric_name  UNIQUE (metric_name),
-    CONSTRAINT fk_metric_issue FOREIGN KEY (issue_id) REFERENCES CLIMATE_ISSUE (issue_id)
 );
 
 /*
@@ -110,6 +107,7 @@ Represents a record of an environmental metric measured at a certain date for a 
     - The country the record is for.
     - The metric measured and its value.
     - The date of the record.
+    - The climate issue the record pertains to.
 */
 CREATE TABLE ENVIRONMENTAL_RECORD (
     record_id    INT           NOT NULL,
@@ -117,9 +115,12 @@ CREATE TABLE ENVIRONMENTAL_RECORD (
     metric_id    INT           NOT NULL,
     record_date  DATE          NOT NULL,
     metric_value DECIMAL(10,2) NOT NULL,
+    issue_id     INT           NOT NULL,
     CONSTRAINT pk_env_record    PRIMARY KEY (record_id),
     CONSTRAINT fk_env_country   FOREIGN KEY (country_code) REFERENCES COUNTRY (country_code),
     CONSTRAINT fk_env_metric    FOREIGN KEY (metric_id) REFERENCES METRIC (metric_id)
+    CONSTRAINT fk_record_issue  FOREIGN KEY (issue_id) REFERENCES CLIMATE_ISSUE (issue_id)
+
 );
 
 /*
